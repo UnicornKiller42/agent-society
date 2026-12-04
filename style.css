@@ -81,6 +81,7 @@ button[aria-pressed="true"] {
   height: 100%;
   display: block;
   touch-action: none;
+  background: var(--bg);
 }
 
 .rules {
