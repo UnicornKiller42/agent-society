@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content="A tiny society that runs on four simple rules. Watch groups form, share and steal." />
+    <title>Small Society</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='13' r='6' fill='%234fd1ff'/%3E%3Ccircle cx='21' cy='19' r='6' fill='%23ff6fae'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="world" aria-label="A living map of small glowing people moving over food"></canvas>
+
+      <header class="top">
+        <div class="brand">
+          <h1>Small Society</h1>
+          <p>Four simple rules. Watch what happens.</p>
+        </div>
+        <div class="controls" role="group" aria-label="Controls">
+          <button id="play" class="btn primary" type="button" aria-pressed="false">
+            <span class="ico" id="play-ico" aria-hidden="true"></span><span id="play-txt">Pause</span>
+          </button>
+          <div class="seg" role="group" aria-label="Speed">
+            <button type="button" data-speed="1">1×</button>
+            <button type="button" data-speed="2" class="on">2×</button>
+            <button type="button" data-speed="4">4×</button>
+            <button type="button" data-speed="8">8×</button>
+          </div>
+          <button id="new" class="btn" type="button">New world</button>
+        </div>
+      </header>
+
+      <aside class="rules panel" aria-label="The rules">
+        <button class="panel-head" type="button" id="rules-toggle" aria-expanded="true">
+          <span>The rules</span><span class="chev" aria-hidden="true"></span>
+        </button>
+        <ol class="rule-list" id="rule-list">
+          <li><span class="dot eat"></span><span><b>Eat</b> food when hungry. Food grows back slowly.</span></li>
+          <li><span class="dot move"></span><span><b>Walk toward food</b> nearby. They also like to stay close to family.</span></li>
+          <li><span class="dot born"></span><span><b>Have a child</b> when well fed. The child takes after its parent.</span></li>
+          <li>
+            <span class="dot meet"></span>
+            <span><b>When two meet:</b> family tends to <b class="share">share</b>, strangers may <b class="steal">steal</b>. Each one has its own nature.</span>
+          </li>
+        </ol>
+        <p class="hint">Colors show families. Spiky red marks are stealers; plain soft dots are sharers.</p>
+      </aside>
+
+      <section class="stats panel" aria-label="Live numbers">
+        <div class="stat">
+          <span class="k">People</span>
+          <span class="v" id="pop">–</span>
+        </div>
+        <div class="stat">
+          <span class="k">Groups</span>
+          <span class="v" id="groups">–</span>
+        </div>
+        <div class="stat wide">
+          <div class="ratio">
+            <span class="k share">Sharers <b id="sharers">–</b></span>
+            <span class="k steal">Stealers <b id="stealers">–</b></span>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="bar-share"></i><i id="bar-steal"></i></div>
+        </div>
+        <div class="stat chart">
+          <span class="k">Over time</span>
+          <canvas id="chart" width="260" height="64" aria-label="Population, sharers and stealers over time"></canvas>
+        </div>
+      </section>
+
+      <div class="time" id="time" aria-live="off">Day 0</div>
+
+      <div class="loading" id="loading">Waking up the world…</div>
+      <div class="fallback" id="fallback" hidden>
+        <p>This page needs WebAssembly, which this browser does not support.</p>
+      </div>
+    </main>
+    <script src="js/main.js"></script>
+  </body>
+</html>
