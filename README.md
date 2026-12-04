@@ -6,16 +6,16 @@ A tiny society that runs on four simple rules. A few hundred little people live 
 
 ## What to try
 
-- Just watch. Each color is a family. Spiky red marks are stealers; plain soft dots are sharers.
-- Watch the numbers on the right: how many people there are, how many groups, and whether sharers or stealers are winning.
-- Pause, change the speed (1× to 8×) or start a new world. Space pauses, N starts a new world.
+- Just watch. Each family has its own mark (`@ % & * + o $ =`). Bright marks steal; dim marks share. A `!` means someone was just robbed.
+- The status line at the bottom shows the day, the population, how many groups there are, and whether sharers or stealers are ahead.
+- Pause, change the speed or start a new world. Space pauses, 1–4 set the speed, N starts a new world.
 - Every world has a seed in the address (`#seed=2026`), so you can share a world.
 
 ## The rules
 
 1. **Eat** food when hungry. Food grows back slowly.
 2. **Walk toward food** nearby. They also like to stay close to family.
-3. **Have a child** when well fed. The child takes after its parent: a similar color and a similar nature, with small changes.
+3. **Have a child** when well fed. The child takes after its parent: a similar mark and a similar nature, with small changes.
 4. **When two meet:** family tends to share food with a hungrier relative; strangers may steal. Each person has its own nature, somewhere between sharer and stealer.
 
 A "group" is a cluster of people who are close together and see each other as family.
