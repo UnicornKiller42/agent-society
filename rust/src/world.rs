@@ -32,6 +32,10 @@ const BIRTH_GAP: f32 = 70.0; // ticks before a parent can have another child
 const FIGHT: f32 = 0.35; // energy a thief spends on a theft
 
 const STRIDE: usize = 8; // x, y, hue, steal, energy, flash, heading, kin
+pub const WINTER_LEN: u32 = 800; // ticks of scarce food (80 days on the status line)
+const WINTER_GROW: f32 = 0.02; // fraction of normal growth during winter
+const WINTER_CUT: f32 = 0.20; // standing food is cut to this share when winter starts
+const WINTER_WITHER: f32 = 0.9985; // standing food slowly dries while winter lasts
 
 #[derive(Clone)]
 pub struct Person {
@@ -77,6 +81,7 @@ pub struct World {
     pub deaths: u64,
     pub shares: u64,
     pub steals: u64,
+    pub winter: u32,
     clock: usize,
 }
 
@@ -202,6 +207,7 @@ impl World {
             deaths: 0,
             shares: 0,
             steals: 0,
+            winter: 0,
             clock: 0,
         };
         w.make_land();
@@ -293,14 +299,31 @@ impl World {
         }
     }
 
+    /// Start a winter: standing food is cut and growth stays low for a while.
+    pub fn start_winter(&mut self) {
+        if self.winter == 0 {
+            for f in self.food.iter_mut() {
+                *f *= WINTER_CUT;
+            }
+        }
+        self.winter = WINTER_LEN;
+    }
+
     fn regrow(&mut self) {
         self.clock += 1;
+        let winter = self.winter > 0;
+        if winter {
+            self.winter -= 1;
+        }
         let do_smear = self.clock % 10 == 0;
         for y in 0..H {
             for x in 0..W {
                 let i = y * W + x;
                 let f = self.fertile[i];
                 let mut g = 0.0012 + 0.0060 * f * f;
+                if winter {
+                    g *= WINTER_GROW;
+                }
                 if do_smear {
                     let l = self.food[y * W + (x + W - 1) % W];
                     let r = self.food[y * W + (x + 1) % W];
@@ -311,6 +334,9 @@ impl World {
                 // grazed ground recovers slowly
                 g *= 0.5 + 0.5 * self.food[i];
                 self.food[i] = (self.food[i] + g * (1.0 - self.food[i])).min(FOOD_CAP);
+                if winter {
+                    self.food[i] *= WINTER_WITHER;
+                }
             }
         }
     }

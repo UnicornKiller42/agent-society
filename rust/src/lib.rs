@@ -34,6 +34,12 @@ pub extern "C" fn sim_step() {
     w.pack();
 }
 
+/// Start a winter: food grows scarce for a while.
+#[no_mangle]
+pub extern "C" fn sim_winter() {
+    world().start_winter();
+}
+
 #[no_mangle]
 pub extern "C" fn food_ptr() -> *const f32 {
     world().food.as_ptr()
@@ -64,7 +70,7 @@ pub extern "C" fn relations_clear() {
     world().relations.clear();
 }
 
-static mut STATS: [f32; 12] = [0.0; 12];
+static mut STATS: [f32; 13] = [0.0; 13];
 
 #[no_mangle]
 pub extern "C" fn stats_ptr() -> *const f32 {
@@ -84,6 +90,7 @@ pub extern "C" fn stats_ptr() -> *const f32 {
         (*p)[9] = world::W as f32;
         (*p)[10] = world::H as f32;
         (*p)[11] = 8.0;
+        (*p)[12] = w.winter as f32;
         (*p).as_ptr()
     }
 }
@@ -105,5 +112,31 @@ mod tests {
             }
             assert!(w.people.len() > 20, "population died out");
         }
+    }
+
+    #[test]
+    fn winter_makes_food_scarce() {
+        let mut calm = World::new(42);
+        let mut hard = World::new(42);
+        let before: f32 = hard.food.iter().sum();
+        hard.start_winter();
+        assert_eq!(hard.winter, world::WINTER_LEN);
+        let after_cut: f32 = hard.food.iter().sum();
+        assert!(
+            after_cut < before * 0.6,
+            "winter should cut standing food: before {before} after {after_cut}"
+        );
+        for _ in 0..200 {
+            calm.step();
+            hard.step();
+        }
+        assert_eq!(hard.winter, world::WINTER_LEN - 200);
+        let fa: f32 = calm.food.iter().sum();
+        let fb: f32 = hard.food.iter().sum();
+        assert!(
+            fb < fa * 0.7,
+            "winter food should stay scarce: calm {fa} winter {fb}"
+        );
+        assert!(hard.people.len() > 0, "winter should not wipe everyone at once");
     }
 }

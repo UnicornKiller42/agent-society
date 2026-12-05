@@ -224,7 +224,7 @@ function collectFlashes() {
 }
 
 function currentTick() {
-  const s = new Float32Array(mem.buffer, sim.stats_ptr(), 12);
+  const s = new Float32Array(mem.buffer, sim.stats_ptr(), 13);
   return s[4];
 }
 
@@ -250,8 +250,9 @@ function pad(n, w) {
 }
 
 function updateStats() {
-  const s = new Float32Array(mem.buffer, sim.stats_ptr(), 12);
+  const s = new Float32Array(mem.buffer, sim.stats_ptr(), 13);
   const pop = s[0], sharers = s[1], stealers = s[2], groups = s[3], tick = s[4];
+  const winterLeft = s[12] || 0;
   const last = history[history.length - 1];
   if (!last || last.tick !== tick) {
     history.push({ tick, pop, sharers, stealers });
@@ -260,12 +261,16 @@ function updateStats() {
   const day = Math.floor(tick / 10);
   const spark = sparkline(16);
   const hold = paused ? '  PAUSED' : '';
+  const winterDays = Math.ceil(winterLeft / 10);
+  const winterTxt = winterDays > 0 ? '  WINTER ' + pad(winterDays, 3) : '';
+  $('winter').setAttribute('aria-pressed', String(winterDays > 0));
   $('status').textContent =
     'DAY ' + pad(day, 4) +
     '  POP ' + pad(pop, 4) +
     '  GROUPS ' + pad(groups, 3) +
     '  SHARE ' + pad(sharers, 4) +
     '  STEAL ' + pad(stealers, 4) +
+    winterTxt +
     (spark ? '  ' + spark : '') +
     '  SEED ' + seed +
     hold;
@@ -301,10 +306,18 @@ function newWorld(s) {
 }
 $('new').addEventListener('click', () => newWorld((Math.floor(Math.random() * 90000) + 1000) >>> 0));
 
+function startWinter() {
+  sim.sim_winter();
+  foodTick = -1;
+  updateStats();
+}
+$('winter').addEventListener('click', startWinter);
+
 window.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.code === 'Space') { e.preventDefault(); setPaused(!paused); }
   if (e.key === 'n' || e.key === 'N') $('new').click();
+  if (e.key === 'w' || e.key === 'W') { e.preventDefault(); startWinter(); }
   if (e.key === '1') setSpeed(1);
   if (e.key === '2') setSpeed(2);
   if (e.key === '3') setSpeed(4);
@@ -356,13 +369,13 @@ function loop(now) {
     seed = readSeed();
     sim.sim_new(seed);
     writeSeed(seed);
-    const s = new Float32Array(mem.buffer, sim.stats_ptr(), 12);
+    const s = new Float32Array(mem.buffer, sim.stats_ptr(), 13);
     W = s[9];
     H = s[10];
     resize();
     $('loading').classList.add('gone');
     window.__society = {
-      stats: () => Array.from(new Float32Array(mem.buffer, sim.stats_ptr(), 12)),
+      stats: () => Array.from(new Float32Array(mem.buffer, sim.stats_ptr(), 13)),
       people: () => { const n = sim.people_count(); return Array.from(new Float32Array(mem.buffer, sim.people_ptr(), n * STRIDE)); },
       grid: () => ({ cols, rows, fontSize }),
     };

@@ -9,6 +9,7 @@ A tiny society that runs on four simple rules. A few hundred little people live 
 - Just watch. The world is a grid of text characters. Food is `.` `:` and `,`. Each family has its own mark (`@ % & * + o $ =`). Bright marks steal; dim marks share. A `!` means someone was just robbed.
 - The status line at the bottom shows the day, the population, how many groups there are, and whether sharers or stealers are ahead.
 - Pause, change the speed or start a new world. Space pauses, 1–4 set the speed, N starts a new world.
+- Press W to start a winter. Food is cut back and dries up for 80 days. The status line shows how long is left. Watch whether sharers or stealers last through the hard days.
 - Every world has a seed in the address (`#seed=2026`), so you can share a world.
 
 ## The rules
